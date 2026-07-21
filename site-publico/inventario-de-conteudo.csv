@@ -1,0 +1,54 @@
+source_url,language,content_type,local_path,status,note
+https://www.daytradedeal.com/,nl,text/html,site-publico/nl/index.html,downloaded,
+https://www.daytradedeal.com/markten,nl,text/html,site-publico/nl/pages/markten.html,downloaded,
+https://www.daytradedeal.com/terms,nl,text/html,site-publico/nl/pages/terms.html,downloaded,
+https://www.daytradedeal.com/privacy,nl,text/html,site-publico/nl/pages/privacy.html,downloaded,
+https://www.daytradedeal.com/cookies,nl,text/html,site-publico/nl/pages/cookies.html,downloaded,
+https://www.daytradedeal.com/,en,text/html,site-publico/en/index.html,downloaded-source-default,Servidor entregou lang=nl; tradução inglesa é aplicada no cliente.
+https://www.daytradedeal.com/markten,en,text/html,site-publico/en/pages/markten.html,downloaded-source-default,Servidor entregou lang=nl; tradução inglesa é aplicada no cliente.
+https://www.daytradedeal.com/terms,en,text/html,site-publico/en/pages/terms.html,downloaded-source-default,Servidor entregou lang=nl; tradução inglesa é aplicada no cliente.
+https://www.daytradedeal.com/privacy,en,text/html,site-publico/en/pages/privacy.html,downloaded-source-default,Servidor entregou lang=nl; tradução inglesa é aplicada no cliente.
+https://www.daytradedeal.com/cookies,en,text/html,site-publico/en/pages/cookies.html,downloaded-source-default,Servidor entregou lang=nl; tradução inglesa é aplicada no cliente.
+https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js,shared,text/javascript,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/ada.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/bnb.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/btc.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/doge.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/eth.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/ltc.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/sol.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/xrp.svg,shared,image/svg+xml,,external-not-bundled,Domínio externo.
+https://daytradedeal.com/og.png,shared,unknown,site-publico/assets/f3cad634b9c08d53.png,failed,HTTP Error 404: Not Found
+https://www.daytradedeal.com/_next/static/chunks/093bfb9972809029.js,shared,application/javascript,site-publico/assets/c9e49792d1dfa11c.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/24844c9ceb2959a6.js,shared,application/javascript,site-publico/assets/042698bf39bbcc28.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/2648bd3bff8c5abe.js,shared,application/javascript,site-publico/assets/094a253f7576fc3a.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/2f938438f2ec6264.css,shared,text/css,site-publico/assets/ea9e38dc94922db3.css,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/332aff3da28385dc.js,shared,application/javascript,site-publico/assets/8772df725cb5e83c.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/502ec01e194d21cd.js,shared,application/javascript,site-publico/assets/1914f5a583fe4068.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/50eede5970bfb6a4.js,shared,application/javascript,site-publico/assets/c2cf5d7bb2091192.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/546de401e5d22090.css,shared,text/css,site-publico/assets/0e237cdf5a879903.css,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/754dd1f7b12ab864.js,shared,application/javascript,site-publico/assets/717dd62a317bc2ef.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/7a4af8062a64a12b.js,shared,application/javascript,site-publico/assets/86448d877f56ecc1.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/7dd66bdf8a7e5707.js,shared,application/javascript,site-publico/assets/b3a8326d38fb8b99.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/91adb7bdb9870c6a.js,shared,application/javascript,site-publico/assets/d4366db642e09ff9.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/975705342a46dc3c.js,shared,application/javascript,site-publico/assets/101c8714ff18b407.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/a0bf0949fb5bf0b0.css,shared,text/css,site-publico/assets/cf3bd0c5360f6d68.css,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/a6dad97d9634a72d.js,shared,application/javascript,site-publico/assets/4bd9ba931da6ed3a.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/d23998f8588aa963.js,shared,application/javascript,site-publico/assets/31816258c64f59c0.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/d8c7c43137cae948.css,shared,text/css,site-publico/assets/37d4f20cb82b52e3.css,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/da3e8f27f8b62397.js,shared,application/javascript,site-publico/assets/ccb6dcb0b13d77e9.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/de5efa09ac7d3f9c.js,shared,application/javascript,site-publico/assets/e33564e01cd25c22.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/de9777518f2b49c4.js,shared,application/javascript,site-publico/assets/9e48e0081c13f39e.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/e9832646252aced6.js,shared,application/javascript,site-publico/assets/54fd2cfb30081e36.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/ff1a16fafef87110.js,shared,application/javascript,site-publico/assets/61a35399ea7f1591.js,downloaded,
+https://www.daytradedeal.com/_next/static/chunks/turbopack-23d10ba91f564b4a.js,shared,application/javascript,site-publico/assets/7d6af39a7c1c20f1.js,downloaded,
+https://www.daytradedeal.com/icon-192.png,shared,image/png,site-publico/assets/ab056fcd074f8435.png,downloaded,
+https://www.daytradedeal.com/icon.svg,shared,image/svg+xml,site-publico/assets/8558bc09183b3b5f.svg,downloaded,
+https://www.daytradedeal.com/manifest.webmanifest,shared,application/manifest+json,site-publico/assets/b057f61baf269b6a.webmanifest,downloaded,
+https://www.daytradedeal.com/login,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/register,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/checkout,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/account,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/api,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/dashboard,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
+https://www.daytradedeal.com/storten,all,excluded,,excluded,"Rota autenticada, transacional ou privada."
