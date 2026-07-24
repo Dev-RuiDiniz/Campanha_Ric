@@ -1,1 +1,15 @@
 node_modules/
+dist/
+.vite/
+.pnpm-store/
+*.log
+*.zip
+__pycache__/
+*.py[cod]
+
+# Cópia local mantida apenas porque um processo do preview pode conservar o diretório aberto.
+/actie-lp/
+
+# Artefatos de QA local
+.playwright-mcp/
+output/playwright/
