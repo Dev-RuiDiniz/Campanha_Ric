@@ -1,0 +1,12 @@
+{
+  "name": "campanha-ric-daytrade",
+  "private": true,
+  "version": "1.0.0",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "dev:autoridade": "pnpm --dir paginas-campanha/01-autoridade-profissional dev",
+    "dev:liberdade": "pnpm --dir paginas-campanha/02-liberdade-financeira dev",
+    "dev:urgencia": "pnpm --dir paginas-campanha/03-urgencia-bonus dev"
+  }
+}
