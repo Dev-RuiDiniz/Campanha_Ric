@@ -1,0 +1,25 @@
+[Unit]
+Description=DayTradeDeal campaign dashboard
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=daytradedeal
+Group=daytradedeal
+WorkingDirectory=/opt/daytradedeal/painel-campanha
+EnvironmentFile=/etc/daytradedeal/painel.env
+ExecStart=/usr/bin/node server/index.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/daytradedeal
+StandardOutput=append:/var/log/daytradedeal/painel.log
+StandardError=append:/var/log/daytradedeal/painel-error.log
+
+[Install]
+WantedBy=multi-user.target

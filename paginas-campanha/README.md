@@ -1,8 +1,8 @@
 # Landing pages da campanha DayTradeDeal
 
-Esta pasta reúne três páginas React independentes para campanhas destinadas principalmente a pessoas de 40 a 60 anos nos Países Baixos e na Bélgica. Todas usam textos em holandês, são responsivas e direcionam os CTAs comerciais para:
+Esta pasta reúne três páginas React independentes para campanhas destinadas principalmente a pessoas de 40 a 60 anos nos Países Baixos e na Bélgica. Todas usam textos em holandês, são responsivas e preservam UTMs e IDs de clique até:
 
-`https://www.daytradedeal.com/`
+`https://www.daytradedeal.com/register`
 
 ## Variantes
 
@@ -34,6 +34,14 @@ pnpm build
 ```
 
 O resultado de cada variante será gerado em sua própria pasta `dist/`.
+
+Para gerar o pacote publicável em `release/campanha/`:
+
+```bash
+pnpm release:campanha
+```
+
+O pacote publica `/profissional/` e `/liberdade/`, redireciona a raiz para `/profissional/` e bloqueia `/bonus/`. Use `INCLUDE_BONUS=true` somente depois de aprovação jurídica registrada.
 
 ## Regras de campanha
 

@@ -2,8 +2,15 @@ import React, { useEffect, useState } from 'react'
 import heroImage from './assets/hero-now.webp'
 import startImage from './assets/start-now.webp'
 import trainingImage from './assets/training.webp'
+import { campaignDestination, trackOutbound } from '../../shared/tracking.mjs'
 
 const DESTINATION = 'https://www.daytradedeal.com/'
+const VARIANT = 'bonus'
+const REGISTER_DESTINATION = campaignDestination({
+  destination: 'https://www.daytradedeal.com/register',
+  search: globalThis.location?.search || '',
+  variant: VARIANT,
+})
 
 function Icon({ name, size = 24 }) {
   const paths = {
@@ -23,11 +30,12 @@ function Icon({ name, size = 24 }) {
   )
 }
 
-function ActionLink({ children, className = '', label }) {
+function ActionLink({ children, className = '', label, position = 'section' }) {
   return (
     <a
       className={`action-link ${className}`}
-      href={DESTINATION}
+      href={REGISTER_DESTINATION}
+      onClick={() => trackOutbound(VARIANT, position)}
       aria-label={label || children}
     >
       <span>{children}</span>

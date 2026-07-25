@@ -2,8 +2,15 @@ import React, { useState } from 'react'
 import heroTravel from './assets/hero-travel.webp'
 import remoteWork from './assets/remote-work.webp'
 import training from './assets/training.webp'
+import { campaignDestination, trackOutbound } from '../../shared/tracking.mjs'
 
 const DESTINATION = 'https://www.daytradedeal.com/'
+const VARIANT = 'liberdade'
+const REGISTER_DESTINATION = campaignDestination({
+  destination: 'https://www.daytradedeal.com/register',
+  search: globalThis.location?.search || '',
+  variant: VARIANT,
+})
 
 function Icon({ name, size = 22 }) {
   const paths = {
@@ -83,10 +90,11 @@ function Icon({ name, size = 22 }) {
   )
 }
 
-function Cta({ children, className = '', ariaLabel }) {
+function Cta({ children, className = '', ariaLabel, position = 'section' }) {
   return (
     <a
-      href={DESTINATION}
+      href={REGISTER_DESTINATION}
+      onClick={() => trackOutbound(VARIANT, position)}
       className={`button ${className}`.trim()}
       aria-label={ariaLabel || children}
     >

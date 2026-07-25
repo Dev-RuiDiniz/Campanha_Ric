@@ -5,6 +5,10 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "build": "pnpm -r --if-present run build",
+    "release:campanha": "pnpm build && node tools/package-campaign-release.mjs",
+    "test": "pnpm --dir painel-campanha test && python -m unittest discover -s tests -v && node --test tests/*.test.mjs",
+    "dev:painel": "pnpm --dir painel-campanha dev",
+    "dev:painel-api": "pnpm --dir painel-campanha dev:api",
     "dev:autoridade": "pnpm --dir paginas-campanha/01-autoridade-profissional dev",
     "dev:liberdade": "pnpm --dir paginas-campanha/02-liberdade-financeira dev",
     "dev:urgencia": "pnpm --dir paginas-campanha/03-urgencia-bonus dev"

@@ -1,7 +1,14 @@
 import React, { useState } from 'react'
 import heroInvestors from './assets/hero-investors.webp'
+import { campaignDestination, trackOutbound } from '../../shared/tracking.mjs'
 
 const DESTINATION = 'https://www.daytradedeal.com/'
+const VARIANT = 'profissional'
+const REGISTER_DESTINATION = campaignDestination({
+  destination: 'https://www.daytradedeal.com/register',
+  search: globalThis.location?.search || '',
+  variant: VARIANT,
+})
 
 function Icon({ name, size = 22 }) {
   const paths = {
@@ -66,11 +73,12 @@ function Icon({ name, size = 22 }) {
   )
 }
 
-function Cta({ children, className = '', ariaLabel }) {
+function Cta({ children, className = '', ariaLabel, position = 'section' }) {
   return (
     <a
       className={`button ${className}`.trim()}
-      href={DESTINATION}
+      href={REGISTER_DESTINATION}
+      onClick={() => trackOutbound(VARIANT, position)}
       aria-label={ariaLabel || children}
     >
       <span>{children}</span>

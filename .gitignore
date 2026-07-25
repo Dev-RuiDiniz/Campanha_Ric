@@ -14,3 +14,5 @@ __pycache__/
 # Artefatos de QA local
 .playwright-mcp/
 output/playwright/
+.playwright-cli/
+release/
