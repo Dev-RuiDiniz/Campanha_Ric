@@ -15,7 +15,7 @@
 | Landing /bonus/ | 🔒 Bloqueada | Redirect 302 → /profissional/ |
 | Painel | ✅ Rodando (demo) | Node.js Express, dados em memória, sem persistência |
 | Caddy | ✅ Up | Portas 80/443, redirects HTTP→HTTPS ativos |
-| TLS | ⏳ Aguardando DNS | Caddy tentando obter certificados automaticamente |
+| TLS | ✅ Ativo | Certificados obtidos via Caddy — HTTPS funcional |
 | PostgreSQL | ❌ Não configurado | Painel roda em modo demo (em memória) |
 | Google Ads / GA4 | ❌ Não configurado | Conectores implementados, sem credenciais |
 | SMTP / Alertas | ❌ Não configurado | Mailer implementado, sem SMTP |
@@ -59,11 +59,11 @@
 
 ## Próximas Prioridades
 
-1. **Apontar DNS** — `campanha.campaincryto.com` e `painel.campaincryto.com` → `2.25.149.155` (libera TLS e acesso externo)
-2. **Adicionar PostgreSQL** ao `docker-compose.yml` + configurar `DATABASE_URL` (libera persistência)
-3. **Trocar senhas demo** — `ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `ADMIN_TOTP_SECRET` no `.env`
-4. **Configurar credenciais Google** — OAuth + Ads Developer Token + GA4 Property ID (libera sync de métricas)
-5. **Implementar tracking pixels** — GA4 + Google Ads conversion tracking nas landings (libera mensuração)
+1. **Adicionar PostgreSQL** ao `docker-compose.yml` + configurar `DATABASE_URL` (libera persistência)
+2. **Trocar senhas demo** — `ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `ADMIN_TOTP_SECRET` no `.env`
+3. **Configurar credenciais Google** — OAuth + Ads Developer Token + GA4 Property ID (libera sync de métricas)
+4. **Implementar tracking pixels** — GA4 + Google Ads conversion tracking nas landings (libera mensuração)
+5. **Configurar SMTP** — credenciais de email para alertas críticos
 
 Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 
@@ -71,8 +71,8 @@ Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 
 ## Pontos de Atenção
 
-- **DNS não apontado** — sem DNS, Caddy não obtém TLS e os sites não são acessíveis externamente.
-- **Senhas demo ativas** — `admin@campaincryto.com` / `CampanhaRic2026Admin`. Trocar antes de expor.
+- **DNS propagado e TLS ativo** — sites acessíveis via HTTPS.
+- **Senhas demo ativas** — `admin@campaincryto.com` / `CampanhaRic2026Admin`. Trocar antes de produção.
 - **/bonus/ bloqueada** — não liberar sem aprovação jurídica explícita.
 - **Meta Ads** — condicionado à elegibilidade do produto (prop trading) na plataforma.
 - **Painel reinicia dados** — modo demo usa memória; dados se perdem a cada restart do container.
@@ -81,6 +81,19 @@ Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 ---
 
 ## Log de Mudanças
+
+### 27 Jul 2026 — DNS propagado e verificação completa
+
+- DNS apontado e propagado para `campanha.campaincryto.com` e `painel.campaincryto.com`.
+- Caddy obteve certificados TLS automaticamente (Let's Encrypt/ZeroSSL).
+- Verificado via HTTPS externo:
+  - `https://campanha.campaincryto.com/profissional/` — landing 01 carregando (HTML React, título "Day Trade Deal — Begin met overzicht")
+  - `https://campanha.campaincryto.com/liberdade/` — landing 02 carregando (título "Day Trade Deal — Ruimte om vrijer te leven")
+  - `https://campanha.campaincryto.com/bonus/` — redirect 302 → /profissional/ funcionando
+  - `https://campanha.campaincryto.com/` — redirect → /profissional/ funcionando
+  - `https://painel.campaincryto.com/api/health` — `{"status":"ok","service":"daytradedeal-campaign-dashboard"}`
+  - `https://painel.campaincryto.com/` — frontend do painel carregando (título "Painel da campanha | Day Trade Deal")
+- Documentação atualizada: DEPLOY_VPS2.md, roadmap_campanha.md, MEMORY.md.
 
 ### 27 Jul 2026 — Deploy inicial na VPS 2
 

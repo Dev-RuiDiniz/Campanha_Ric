@@ -37,13 +37,13 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | Documentação de deploy | `DEPLOY_VPS2.md` na raiz + `README.md` em `/opt/campanha/` |
 | Commit e push | Repositório GitHub atualizado com todos os arquivos de deploy |
 
-### ⏳ Aguardando
+### ✅ Concluído (DNS e TLS)
 
-| Item | Detalhe | Responsável |
-|---|---|---|
-| **DNS — campanha.campaincryto.com** | A record → `2.25.149.155` | Registrador do domínio |
-| **DNS — painel.campaincryto.com** | A record → `2.25.149.155` | Registrador do domínio |
-| **TLS automático** | Caddy obterá certificados Let's Encrypt/ZeroSSL assim que DNS propagar | Automático (Caddy) |
+| Item | Detalhe |
+|---|---|
+| DNS — campanha.campaincryto.com | A record apontada e propagada para `2.25.149.155` |
+| DNS — painel.campaincryto.com | A record apontada e propagada para `2.25.149.155` |
+| TLS automático | Caddy obteve certificados Let's Encrypt/ZeroSSL — HTTPS ativo |
 
 ### ❌ Pendente
 
@@ -112,12 +112,7 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | Scheduler | Sync diária automática às 06:15 Europe/Amsterdam |
 | Healthcheck | Endpoint `/api/health` respondendo |
 | Deploy em Docker | Container rodando na VPS 2 |
-
-### ⏳ Aguardando
-
-| Item | Detalhe | Responsável |
-|---|---|---|
-| **Acesso externo ao painel** | DNS `painel.campaincryto.com` apontado | Registrador |
+| Acesso externo ao painel | DNS propagado, TLS ativo, painel acessível em `https://painel.campaincryto.com/` |
 
 ### ❌ Pendente
 
@@ -226,19 +221,19 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 
 ### O que funciona hoje
 
-- **2 landings** (profissional + liberdade) servidas via Caddy na VPS 2
-- **Painel** em modo demo (dados em memória, sem persistência)
+- **2 landings** (profissional + liberdade) servidas via Caddy na VPS 2 com TLS ativo
+- **Painel** em modo demo acessível em `https://painel.campaincryto.com/`
 - **/bonus/ bloqueada** com redirect
 - **Stack Docker isolada** e documentada
 - **Healthcheck** respondendo
 
 ### O que bloqueia o acesso externo
 
-1. **DNS** — apontar `campanha.campaincryto.com` e `painel.campaincryto.com` para `2.25.149.155`
+~~1. **DNS** — apontar `campanha.campaincryto.com` e `painel.campaincryto.com` para `2.25.149.155`~~ ✅ Concluído
 
 ### O que bloqueia produção completa (em ordem)
 
-1. **DNS apontado** → libera TLS e acesso externo
+1. ~~**DNS apontado** → libera TLS e acesso externo~~ ✅ Concluído
 2. **PostgreSQL** no docker-compose → libera persistência
 3. **Credenciais Google** (OAuth + Ads + GA4) → libera sync de métricas reais
 4. **SMTP** → libera alertas por email

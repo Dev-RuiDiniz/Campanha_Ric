@@ -15,7 +15,7 @@ Deploy isolado das landing pages e painel de métricas da campanha Ric DayTrade 
 | **Landing /profissional/** | ✅ Servida | Arquivos estáticos no Caddy |
 | **Landing /liberdade/** | ✅ Servida | Arquivos estáticos no Caddy |
 | **/bonus/** | ✅ Bloqueada | Redirect 302 → /profissional/ |
-| **TLS** | ⏳ Aguardando DNS | Caddy tentando obter certificados automaticamente |
+| **TLS** | ✅ Ativo | Certificados obtidos via Caddy (Let's Encrypt/ZeroSSL) |
 
 ---
 
