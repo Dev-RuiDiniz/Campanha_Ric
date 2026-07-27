@@ -1,0 +1,45 @@
+name: campanha
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    env_file: .env
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/campanha:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - campanha_net
+    depends_on:
+      - painel
+
+  painel:
+    build:
+      context: ./painel
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: development
+      PORT: "8787"
+    expose:
+      - "8787"
+    networks:
+      - campanha_net
+
+networks:
+  campanha_net:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

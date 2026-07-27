@@ -1,0 +1,38 @@
+{
+	admin off
+	email {$ACME_EMAIL}
+}
+
+(security_headers) {
+	encode zstd gzip
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+}
+
+campanha.{$DOMAIN} {
+	import security_headers
+	root * /srv/campanha
+	file_server
+	try_files {path} {path}/ =404
+	redir / /profissional/ 302
+	redir /bonus/ /profissional/ 302
+	log {
+		output stdout
+		format json
+	}
+}
+
+painel.{$DOMAIN} {
+	import security_headers
+	reverse_proxy painel:8787
+	log {
+		output stdout
+		format json
+	}
+}

@@ -16,3 +16,6 @@ __pycache__/
 output/playwright/
 .playwright-cli/
 release/
+
+# Artefatos de deploy temporários
+campanha-deploy.tar.gz
