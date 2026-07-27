@@ -1,0 +1,103 @@
+# MEMORY.md — Registro Vivo do Projeto
+
+**Campanha Ric DayTrade** — repositório de landing pages e painel de métricas para DayTradeDeal nos Países Baixos e Bélgica.
+
+**Última atualização:** 27 Jul 2026
+
+---
+
+## Estado Atual
+
+| Componente | Status | Detalhe |
+|---|---|---|
+| Landing /profissional/ | ✅ Deployada | Servida via Caddy na VPS 2 |
+| Landing /liberdade/ | ✅ Deployada | Servida via Caddy na VPS 2 |
+| Landing /bonus/ | 🔒 Bloqueada | Redirect 302 → /profissional/ |
+| Painel | ✅ Rodando (demo) | Node.js Express, dados em memória, sem persistência |
+| Caddy | ✅ Up | Portas 80/443, redirects HTTP→HTTPS ativos |
+| TLS | ⏳ Aguardando DNS | Caddy tentando obter certificados automaticamente |
+| PostgreSQL | ❌ Não configurado | Painel roda em modo demo (em memória) |
+| Google Ads / GA4 | ❌ Não configurado | Conectores implementados, sem credenciais |
+| SMTP / Alertas | ❌ Não configurado | Mailer implementado, sem SMTP |
+| Tracking pixels | ❌ Não implementado | Landings sem GA4/Google Ads tags |
+| Campanha ativa | ❌ Não iniciada | Pendente validação jurídica + contas Google Ads |
+
+---
+
+## VPS 2 — Informações de Operação
+
+| Item | Valor |
+|---|---|
+| IP | `2.25.149.155` |
+| OS | Debian 13 |
+| Recursos | 2 vCPU AMD EPYC, 7.8GB RAM, 59GB disco |
+| Diretório | `/opt/campanha/` |
+| Stack | Docker Compose (Caddy + Painel) |
+| Rede Docker | `campanha_campanha_net` (isolada) |
+| Containers | `campanha-caddy-1`, `campanha-painel-1` |
+| Volumes | `campanha_caddy_data`, `campanha_caddy_config` |
+| Domínio landings | `campanha.campaincryto.com` |
+| Domínio painel | `painel.campaincryto.com` |
+| Logs | `/var/log/campanha/` |
+| Backups | `/var/backups/campanha/` |
+| Acesso SSH | `root@2.25.149.155` (senha) |
+
+---
+
+## Decisões de Arquitetura
+
+1. **Docker Compose isolado** — rede `campanha_net` separada de Supabase, Ilex, n8n, NocoDB na mesma VPS.
+2. **Caddy como reverse proxy** — TLS automático via Let's Encrypt/ZeroSSL, sem certbot manual.
+3. **Domínio próprio** — `campaincryto.com` com subdomínios `campanha.` e `painel.`.
+4. **Painel em modo demo inicial** — `NODE_ENV=development`, sem `DATABASE_URL`, dados em memória. Permite validar infraestrutura antes de configurar PostgreSQL.
+5. **/bonus/ bloqueada por padrão** — redirect 302 no Caddyfile. Liberação só com aprovação jurídica.
+6. **Build local + SCP** — landings e painel são buildados localmente, transferidos via SCP. Não há build na VPS.
+7. **pnpm como package manager** — monorepo com workspace (`paginas-campanha/*` + `painel-campanha`).
+8. **Textos em holandês, docs em português** — interfaces das landings em nl, documentação técnica em pt-BR.
+
+---
+
+## Próximas Prioridades
+
+1. **Apontar DNS** — `campanha.campaincryto.com` e `painel.campaincryto.com` → `2.25.149.155` (libera TLS e acesso externo)
+2. **Adicionar PostgreSQL** ao `docker-compose.yml` + configurar `DATABASE_URL` (libera persistência)
+3. **Trocar senhas demo** — `ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `ADMIN_TOTP_SECRET` no `.env`
+4. **Configurar credenciais Google** — OAuth + Ads Developer Token + GA4 Property ID (libera sync de métricas)
+5. **Implementar tracking pixels** — GA4 + Google Ads conversion tracking nas landings (libera mensuração)
+
+Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
+
+---
+
+## Pontos de Atenção
+
+- **DNS não apontado** — sem DNS, Caddy não obtém TLS e os sites não são acessíveis externamente.
+- **Senhas demo ativas** — `admin@campaincryto.com` / `CampanhaRic2026Admin`. Trocar antes de expor.
+- **/bonus/ bloqueada** — não liberar sem aprovação jurídica explícita.
+- **Meta Ads** — condicionado à elegibilidade do produto (prop trading) na plataforma.
+- **Painel reinicia dados** — modo demo usa memória; dados se perdem a cada restart do container.
+- **Sem backup automático** — não há banco para backup no modo demo. Quando PostgreSQL for ativado, configurar cron.
+
+---
+
+## Log de Mudanças
+
+### 27 Jul 2026 — Deploy inicial na VPS 2
+
+- Avaliadas VPS 1 e VPS 2; VPS 2 escolhida (Debian 13, mais RAM, Docker limpo).
+- Build local completo: `pnpm install`, `pnpm build`, `pnpm release:campanha` (profissional + liberdade, sem bonus).
+- Criados arquivos de deploy em `deploy/vps2/`: Dockerfile, docker-compose.yml, Caddyfile, .env.example, README.md, painel.dockerignore.
+- Corrigido `.dockerignore` do painel (excluía `dist/` indevidamente).
+- Corrigido `docker-compose.yml`: `NODE_ENV=development` (demo) + `env_file` no Caddy para receber `DOMAIN` e `ACME_EMAIL`.
+- Transferido tar.gz para VPS via SCP, extraído em `/opt/campanha/`.
+- Stack subida: `docker compose up -d` — Caddy + Painel na rede isolada.
+- Verificado: painel healthcheck `{"status":"ok"}`, Caddy processando requests (308 HTTP→HTTPS), landings acessíveis internamente.
+- TLS não obtido: DNS `campaincryto.com` ainda não apontado (NXDOMAIN).
+- Criados diretórios `/var/log/campanha/` e `/var/backups/campanha/` na VPS.
+- Documentação: `DEPLOY_VPS2.md` na raiz, `README.md` em `/opt/campanha/`, `roadmap_campanha.md` na raiz.
+- Commits: `8ea897e` (deploy files + DEPLOY_VPS2.md), `f5f52ce` (roadmap_campanha.md).
+- Criados `AGENTS.md` e `MEMORY.md` (este arquivo).
+
+---
+
+*Preparado por Arcane Tecnologia.*
