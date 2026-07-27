@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createApp } from '../server/app.mjs'
-import { hashPassword, totpCode } from '../server/domain/auth.mjs'
+import { hashPassword } from '../server/domain/auth.mjs'
 import { createMemoryRepository } from '../server/repositories/memory.mjs'
 
 async function startTestServer() {
@@ -10,7 +10,7 @@ async function startTestServer() {
   const repository = createMemoryRepository({
     users: [
       { id: 'viewer-1', email: 'cliente@example.com', passwordHash, role: 'viewer', status: 'active' },
-      { id: 'admin-1', email: 'admin@example.com', passwordHash, role: 'admin', status: 'active', totpSecret: 'A4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYH' },
+      { id: 'admin-1', email: 'admin@example.com', passwordHash, role: 'admin', status: 'active' },
     ],
   })
   const app = createApp({
@@ -76,32 +76,19 @@ test('viewer can read dashboard but cannot run admin sync', async (context) => {
   assert.equal(sync.status, 403)
 })
 
-test('admin completes the mandatory two-factor challenge before receiving a session', async (context) => {
+test('admin login creates a session directly without two-factor challenge', async (context) => {
   const server = await startTestServer()
   context.after(server.close)
-  const now = Date.parse('2026-07-24T12:00:00Z')
 
   const login = await fetch(`${server.baseUrl}/api/auth/login`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-test-now': String(now) },
+    headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email: 'admin@example.com', password: 'uma senha segura 123' }),
   })
-  const challengeCookie = cookieFrom(login)
-  assert.equal(login.status, 202)
-  assert.equal((await login.json()).requiresTwoFactor, true)
-
-  const verify = await fetch(`${server.baseUrl}/api/auth/2fa/verify`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      cookie: challengeCookie,
-      'x-test-now': String(now),
-    },
-    body: JSON.stringify({ code: totpCode('A4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYH', now) }),
-  })
-
-  assert.equal(verify.status, 200)
-  assert.match(cookieFrom(verify), /^dtd_session=/)
+  const cookie = cookieFrom(login)
+  assert.equal(login.status, 200)
+  assert.match(cookie, /^dtd_session=/)
+  assert.equal((await login.json()).user.role, 'admin')
 })
 
 test('repeated invalid logins lock the account temporarily', async (context) => {

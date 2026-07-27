@@ -59,20 +59,8 @@ export default function App() {
     setBusy(true); setAuthError('')
     try {
       const result = await api.post('/api/auth/login', credentials)
-      if (result.requiresTwoFactor) setAuthStep('2fa')
-      else setUser(result.user)
-    } catch (error) {
-      setAuthError(errorMessages[error.code] || error.message)
-    } finally { setBusy(false) }
-  }
-
-  const verify = async (code) => {
-    setBusy(true); setAuthError('')
-    try {
-      const result = await api.post('/api/auth/2fa/verify', { code })
       setUser(result.user)
     } catch (error) {
-      setAuthStep('login')
       setAuthError(errorMessages[error.code] || error.message)
     } finally { setBusy(false) }
   }
@@ -141,14 +129,12 @@ export default function App() {
     setBusy(true); setNotice('')
     try {
       const result = await api.post('/api/admin/users', values)
-      setNotice(result.twoFactorSetup
-        ? `Administrador criado. Cadastre este segredo no autenticador antes de sair desta tela: ${result.twoFactorSetup.secret}`
-        : 'Usuário viewer criado com sucesso.')
+      setNotice('Usuário criado com sucesso.')
     } catch (error) { setNotice(error.message) } finally { setBusy(false) }
   }
 
   if (!authReady) return <div className="boot-screen"><div className="brand-mark"><span>DTD</span></div><p>Preparando inteligência da campanha…</p></div>
-  if (!user) return <Login onLogin={login} onVerify={verify} onForgot={forgot} onReset={resetPassword} onStep={(step) => { setAuthStep(step); setAuthError(''); setAuthMessage('') }} step={authStep} busy={busy} error={authError} message={authMessage}/>
+  if (!user) return <Login onLogin={login} onForgot={forgot} onReset={resetPassword} onStep={(step) => { setAuthStep(step); setAuthError(''); setAuthMessage('') }} step={authStep} busy={busy} error={authError} message={authMessage}/>
 
   const navigate = (target) => { setPage(target); setMenuOpen(false); setNotice('') }
 

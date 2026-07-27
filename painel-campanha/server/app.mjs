@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import express from 'express'
 import helmet from 'helmet'
 
-import { generateTotpSecret, hashPassword, verifyPassword, verifyTotp } from './domain/auth.mjs'
+import { hashPassword, verifyPassword } from './domain/auth.mjs'
 import { parseSalesCsv } from './domain/sales-import.mjs'
 
 const token = () => randomBytes(32).toString('base64url')
@@ -104,29 +104,6 @@ export function createApp({ repository, config, mailer = null, syncService = nul
     }
     await repository.clearLoginFailures(user.id)
 
-    if (user.role === 'admin') {
-      if (!user.totpSecret) return response.status(409).json({ error: 'two_factor_setup_required' })
-      const rawChallenge = token()
-      await repository.saveChallenge(digest(rawChallenge), { userId: user.id, expiresAt: now + 5 * 60 * 1000 })
-      setCookie(response, 'dtd_2fa_challenge', rawChallenge, 300)
-      return response.status(202).json({ requiresTwoFactor: true })
-    }
-
-    await createSession(response, user, now)
-    return response.json({ user: { email: user.email, role: user.role } })
-  })
-
-  app.post('/api/auth/2fa/verify', async (request, response) => {
-    const now = nowFrom(request, config)
-    const raw = parseCookies(request.headers.cookie).dtd_2fa_challenge
-    if (!raw) return response.status(401).json({ error: 'two_factor_challenge_required' })
-    const challenge = await repository.consumeChallenge(digest(raw), now)
-    if (!challenge) return response.status(401).json({ error: 'two_factor_challenge_expired' })
-    const user = await repository.findUserById(challenge.userId)
-    if (!user || !verifyTotp(user.totpSecret, request.body?.code, now)) {
-      return response.status(401).json({ error: 'invalid_two_factor_code' })
-    }
-    clearCookie(response, 'dtd_2fa_challenge')
     await createSession(response, user, now)
     return response.json({ user: { email: user.email, role: user.role } })
   })
@@ -210,23 +187,15 @@ export function createApp({ repository, config, mailer = null, syncService = nul
     const role = request.body?.role === 'admin' ? 'admin' : 'viewer'
     if (!email.includes('@')) return response.status(400).json({ error: 'invalid_email' })
     if (String(request.body?.temporaryPassword || '').length < 12) return response.status(400).json({ error: 'password_too_short' })
-    const totpSecret = role === 'admin' ? generateTotpSecret() : null
     const user = await repository.createUser({
       id: randomUUID(),
       email,
       role,
       status: 'active',
       passwordHash: await hashPassword(String(request.body?.temporaryPassword || '')),
-      totpSecret,
     })
     response.status(201).json({
       user: { id: user.id, email: user.email, role: user.role },
-      ...(totpSecret ? {
-        twoFactorSetup: {
-          secret: totpSecret,
-          uri: `otpauth://totp/${encodeURIComponent(`DayTradeDeal:${email}`)}?secret=${totpSecret}&issuer=DayTradeDeal`,
-        },
-      } : {}),
     })
   })
 
