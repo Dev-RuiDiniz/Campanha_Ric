@@ -31,5 +31,10 @@ export function campaignEvent(variant, position) {
 export function trackOutbound(variant, position, dataLayer = globalThis.window?.dataLayer) {
   const payload = campaignEvent(variant, position)
   if (Array.isArray(dataLayer)) dataLayer.push(payload)
+  if (typeof globalThis.window?.gtag === 'function') {
+    globalThis.window.gtag('event', 'conversion', {
+      send_to: 'AW-18353331498/conversion',
+    })
+  }
   return payload
 }
