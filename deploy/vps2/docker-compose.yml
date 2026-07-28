@@ -1,6 +1,23 @@
 name: campanha
 
 services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: campanha_metrics
+      POSTGRES_USER: campanha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - campanha_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U campanha -d campanha_metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -29,12 +46,16 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      NODE_ENV: development
+      NODE_ENV: production
       PORT: "8787"
+      DATABASE_URL: postgresql://campanha:${POSTGRES_PASSWORD}@postgres:5432/campanha_metrics
     expose:
       - "8787"
     networks:
       - campanha_net
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 networks:
   campanha_net:
@@ -43,3 +64,4 @@ networks:
 volumes:
   caddy_data:
   caddy_config:
+  postgres_data:

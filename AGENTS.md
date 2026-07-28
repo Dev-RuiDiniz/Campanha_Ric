@@ -125,9 +125,8 @@ pnpm dev:painel-api       # API Express
 - **Nunca** versionar senhas, tokens, API keys, TOTP secrets ou qualquer credencial.
 - `.env` está no `.gitignore` e deve permanecer assim.
 - `.env.example` pode ter placeholders, nunca valores reais.
-- Senhas demo no `.env` da VPS devem ser trocadas antes de produção.
-- O `ADMIN_TOTP_SECRET` demo deve ser substituído por um segredo real.
-- Acesso SSH à VPS usa senha root — considerar trocar para chave SSH no futuro.
+- Senhas demo foram trocadas por senhas seguras em produção.
+- Acesso SSH à VPS usa chave SSH (instalada em ~/.ssh/id_ed25519).
 
 ---
 
@@ -137,7 +136,7 @@ pnpm dev:painel-api       # API Express
 
 - **VPS:** `2.25.149.155` (Debian 13, 2 vCPU, 7.8GB RAM)
 - **Diretório:** `/opt/campanha/`
-- **Stack:** Docker Compose (Caddy + Painel)
+- **Stack:** Docker Compose (Caddy + Painel + PostgreSQL)
 - **Rede:** `campanha_campanha_net` (isolada)
 - **Domínios:** `campanha.campaincryto.com` (landings) + `painel.campaincryto.com` (painel)
 
@@ -155,8 +154,8 @@ pnpm dev:painel-api       # API Express
 
 ### Modo demo vs produção
 
-- **Demo (atual):** `NODE_ENV=development`, sem `DATABASE_URL`, dados em memória.
-- **Produção:** adicionar PostgreSQL ao `docker-compose.yml`, preencher credenciais no `.env`, mudar `NODE_ENV=production`.
+- **Demo:** `NODE_ENV=development`, sem `DATABASE_URL`, dados em memória.
+- **Produção (atual):** `NODE_ENV=production`, PostgreSQL no docker-compose, persistência ativa, senhas seguras.
 
 ### /bonus/
 

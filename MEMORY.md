@@ -13,10 +13,10 @@
 | Landing /profissional/ | ✅ Deployada | Servida via Caddy na VPS 2 |
 | Landing /liberdade/ | ✅ Deployada | Servida via Caddy na VPS 2 |
 | Landing /bonus/ | 🔒 Bloqueada | Redirect 302 → /profissional/ |
-| Painel | ✅ Rodando (demo) | Node.js Express, dados em memória, sem persistência |
+| Painel | ✅ Produção | Node.js Express, PostgreSQL, persistência ativa |
 | Caddy | ✅ Up | Portas 80/443, redirects HTTP→HTTPS ativos |
 | TLS | ✅ Ativo | Certificados obtidos via Caddy — HTTPS funcional |
-| PostgreSQL | ❌ Não configurado | Painel roda em modo demo (em memória) |
+| PostgreSQL | ✅ Ativo | Container `campanha-postgres-1`, DB `campanha_metrics` |
 | Google Ads / GA4 | ❌ Não configurado | Conectores implementados, sem credenciais |
 | SMTP / Alertas | ❌ Não configurado | Mailer implementado, sem SMTP |
 | Tracking pixels | ❌ Não implementado | Landings sem GA4/Google Ads tags |
@@ -32,15 +32,15 @@
 | OS | Debian 13 |
 | Recursos | 2 vCPU AMD EPYC, 7.8GB RAM, 59GB disco |
 | Diretório | `/opt/campanha/` |
-| Stack | Docker Compose (Caddy + Painel) |
+| Stack | Docker Compose (Caddy + Painel + PostgreSQL) |
 | Rede Docker | `campanha_campanha_net` (isolada) |
-| Containers | `campanha-caddy-1`, `campanha-painel-1` |
-| Volumes | `campanha_caddy_data`, `campanha_caddy_config` |
+| Containers | `campanha-caddy-1`, `campanha-painel-1`, `campanha-postgres-1` |
+| Volumes | `campanha_caddy_data`, `campanha_caddy_config`, `campanha_postgres_data` |
 | Domínio landings | `campanha.campaincryto.com` |
 | Domínio painel | `painel.campaincryto.com` |
 | Logs | `/var/log/campanha/` |
 | Backups | `/var/backups/campanha/` |
-| Acesso SSH | `root@2.25.149.155` (senha) |
+| Acesso SSH | `root@2.25.149.155` (chave SSH em ~/.ssh/id_ed25519) |
 
 ---
 
@@ -49,7 +49,7 @@
 1. **Docker Compose isolado** — rede `campanha_net` separada de Supabase, Ilex, n8n, NocoDB na mesma VPS.
 2. **Caddy como reverse proxy** — TLS automático via Let's Encrypt/ZeroSSL, sem certbot manual.
 3. **Domínio próprio** — `campaincryto.com` com subdomínios `campanha.` e `painel.`.
-4. **Painel em modo demo inicial** — `NODE_ENV=development`, sem `DATABASE_URL`, dados em memória. Permite validar infraestrutura antes de configurar PostgreSQL.
+4. **Painel em produção com PostgreSQL** — `NODE_ENV=production`, PostgreSQL 16 no docker-compose, persistência ativa, migração automática na inicialização.
 5. **/bonus/ bloqueada por padrão** — redirect 302 no Caddyfile. Liberação só com aprovação jurídica.
 6. **Build local + SCP** — landings e painel são buildados localmente, transferidos via SCP. Não há build na VPS.
 7. **pnpm como package manager** — monorepo com workspace (`paginas-campanha/*` + `painel-campanha`).
@@ -59,11 +59,11 @@
 
 ## Próximas Prioridades
 
-1. **Adicionar PostgreSQL** ao `docker-compose.yml` + configurar `DATABASE_URL` (libera persistência)
-2. **Trocar senhas demo** — `ADMIN_PASSWORD`, `VIEWER_PASSWORD`, `ADMIN_TOTP_SECRET` no `.env`
-3. **Configurar credenciais Google** — OAuth + Ads Developer Token + GA4 Property ID (libera sync de métricas)
-4. **Implementar tracking pixels** — GA4 + Google Ads conversion tracking nas landings (libera mensuração)
-5. **Configurar SMTP** — credenciais de email para alertas críticos
+1. **Configurar credenciais Google** — OAuth + Ads Developer Token + GA4 Property ID (libera sync de métricas)
+2. **Implementar tracking pixels** — GA4 + Google Ads conversion tracking nas landings (libera mensuração)
+3. **Configurar SMTP** — credenciais de email para alertas críticos
+4. **Validação jurídica + contas Google Ads** — libera mídia paga
+5. **Backup automático do banco** — cron diário com pg_dump → /var/backups/campanha/
 
 Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 
@@ -72,15 +72,29 @@ Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 ## Pontos de Atenção
 
 - **DNS propagado e TLS ativo** — sites acessíveis via HTTPS.
-- **Senhas demo ativas** — `admin@campaincryto.com` / `CampanhaRic2026Admin`. Trocar antes de produção.
+- **Senhas seguras em produção** — credenciais demo trocadas.
 - **/bonus/ bloqueada** — não liberar sem aprovação jurídica explícita.
 - **Meta Ads** — condicionado à elegibilidade do produto (prop trading) na plataforma.
-- **Painel reinicia dados** — modo demo usa memória; dados se perdem a cada restart do container.
-- **Sem backup automático** — não há banco para backup no modo demo. Quando PostgreSQL for ativado, configurar cron.
+- **Sem backup automático** — PostgreSQL ativo mas sem cron de backup configurado.
 
 ---
 
 ## Log de Mudanças
+
+### 28 Jul 2026 — Painel em produção com PostgreSQL + 2FA removido
+
+- Removido 2FA (TOTP) do painel: login agora apenas com email + senha.
+- Removido endpoint `/api/auth/2fa/verify`, `verifyTotp` e `generateTotpSecret` do backend.
+- Removido UI de código 2FA do frontend (Login.jsx, App.jsx).
+- Adicionado PostgreSQL 16 ao `docker-compose.yml` (container `campanha-postgres-1`).
+- Migração automática executada na inicialização (schema `001_initial.sql`).
+- `NODE_ENV` trocado de `development` para `production`.
+- Senhas demo trocadas por senhas seguras geradas com `crypto.randomBytes`.
+- `ADMIN_TOTP_SECRET` removido das validações de produção em `config.mjs`.
+- Chave SSH instalada na VPS — deploys automatizados sem senha.
+- Containers: `campanha-caddy-1`, `campanha-painel-1`, `campanha-postgres-1` (todos Up).
+- Testado: login admin via API retorna 200 com session, dashboard overview responde.
+- Build e 29 testes passando antes do deploy.
 
 ### 27 Jul 2026 — DNS propagado e verificação completa
 

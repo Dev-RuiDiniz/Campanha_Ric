@@ -49,7 +49,6 @@ export function loadConfig(env = process.env) {
       ['DATABASE_URL', config.databaseUrl],
       ['ADMIN_EMAIL', env.ADMIN_EMAIL],
       ['ADMIN_PASSWORD', env.ADMIN_PASSWORD],
-      ['ADMIN_TOTP_SECRET', env.ADMIN_TOTP_SECRET],
       ['PUBLIC_URL', env.PUBLIC_URL],
     ]
     const missing = required.filter(([, value]) => !value).map(([name]) => name)

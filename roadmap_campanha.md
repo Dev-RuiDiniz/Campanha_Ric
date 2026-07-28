@@ -45,12 +45,17 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | DNS — painel.campaincryto.com | A record apontada e propagada para `2.25.149.155` |
 | TLS automático | Caddy obteve certificados Let's Encrypt/ZeroSSL — HTTPS ativo |
 
+### ✅ Concluído (produção)
+
+| Item | Detalhe |
+|---|---|
+| PostgreSQL no docker-compose | Container `campanha-postgres-1` (Postgres 16 Alpine), DB `campanha_metrics` |
+| Migrar painel para production | `NODE_ENV=production` + `DATABASE_URL` configurada + migração automática |
+
 ### ❌ Pendente
 
 | Item | Detalhe | Prioridade |
 |---|---|---|
-| PostgreSQL no docker-compose | Adicionar serviço `campanha-postgres` para persistência de dados | Alta (produção) |
-| Migrar painel para production | Trocar `NODE_ENV=development` → `production` + preencher `DATABASE_URL` | Alta (produção) |
 | Backup automático do banco | Cron diário com `pg_dump` → `/var/backups/campanha/` | Média |
 | Logrotate | Configurar rotação para logs do Docker | Baixa |
 | Monitoramento externo | Uptime check (ex: UptimeRobot) para os 2 subdomínios | Baixa |
@@ -113,20 +118,20 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | Healthcheck | Endpoint `/api/health` respondendo |
 | Deploy em Docker | Container rodando na VPS 2 |
 | Acesso externo ao painel | DNS propagado, TLS ativo, painel acessível em `https://painel.campaincryto.com/` |
+| PostgreSQL em produção | Container `campanha-postgres-1` ativo, DB `campanha_metrics`, migração automática |
+| NODE_ENV em production | Modo production ativo com validações de config |
+| Senhas trocadas | Credenciais demo substituídas por senhas seguras |
+| 2FA removido | Login apenas com email + senha (sem TOTP) |
 
 ### ❌ Pendente
 
 | Item | Detalhe | Prioridade |
 |---|---|---|
-| **PostgreSQL em produção** | Adicionar container Postgres ao docker-compose e configurar `DATABASE_URL` | Alta |
 | **Credenciais Google OAuth** | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | Alta |
 | **Google Ads Developer Token** | `GOOGLE_ADS_DEVELOPER_TOKEN` + `CUSTOMER_ID` + `LOGIN_CUSTOMER_ID` | Alta |
 | **GA4 Property ID** | `GA4_PROPERTY_ID` + access token via OAuth | Alta |
 | **SMTP configurado** | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `ALERT_EMAIL` | Média |
 | **Sales API** | `SALES_API_URL` + `SALES_API_TOKEN` (se aplicável) | Média |
-| **Trocar senhas demo** | `ADMIN_PASSWORD`, `VIEWER_PASSWORD` no `.env` | Alta |
-| **Trocar TOTP secret** | `ADMIN_TOTP_SECRET` no `.env` | Alta |
-| Migrar NODE_ENV → production | Após PostgreSQL e credenciais configuradas | Alta |
 | Testar sync real | Executar sync manual após credenciais configuradas | Alta |
 | Testar alertas SMTP | Disparar alerta de teste após SMTP configurado | Média |
 
@@ -222,10 +227,12 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 ### O que funciona hoje
 
 - **2 landings** (profissional + liberdade) servidas via Caddy na VPS 2 com TLS ativo
-- **Painel** em modo demo acessível em `https://painel.campaincryto.com/`
+- **Painel** em produção com PostgreSQL, acessível em `https://painel.campaincryto.com/`
 - **/bonus/ bloqueada** com redirect
 - **Stack Docker isolada** e documentada
 - **Healthcheck** respondendo
+- **Senhas seguras** em produção (demo trocada)
+- **Login sem 2FA** — apenas email + senha
 
 ### O que bloqueia o acesso externo
 
@@ -234,11 +241,11 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 ### O que bloqueia produção completa (em ordem)
 
 1. ~~**DNS apontado** → libera TLS e acesso externo~~ ✅ Concluído
-2. **PostgreSQL** no docker-compose → libera persistência
-3. **Credenciais Google** (OAuth + Ads + GA4) → libera sync de métricas reais
-4. **SMTP** → libera alertas por email
-5. **Trocar senhas/TOTP demo** → segurança
-6. **Migrar NODE_ENV → production** → ativa validações de config
+2. ~~**PostgreSQL** no docker-compose → libera persistência~~ ✅ Concluído
+3. ~~**Trocar senhas/TOTP demo** → segurança~~ ✅ Concluído
+4. ~~**Migrar NODE_ENV → production** → ativa validações de config~~ ✅ Concluído
+5. **Credenciais Google** (OAuth + Ads + GA4) → libera sync de métricas reais
+6. **SMTP** → libera alertas por email
 7. **Tracking pixels + eventos** nas landings → libera mensuração de conversão
 8. **Validação jurídica + contas Google Ads** → libera mídia paga
 9. **Estrutura de campanhas + criativos** → libera lançamento

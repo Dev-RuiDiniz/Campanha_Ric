@@ -22,7 +22,7 @@ async function buildRepository() {
     ])
     return createMemoryRepository({
       users: [
-        { id: 'admin-demo', email: config.adminEmail, passwordHash: adminPasswordHash, role: 'admin', status: 'active', totpSecret: config.adminTotpSecret },
+        { id: 'admin-demo', email: config.adminEmail, passwordHash: adminPasswordHash, role: 'admin', status: 'active' },
         { id: 'viewer-demo', email: config.viewerEmail, passwordHash: viewerPasswordHash, role: 'viewer', status: 'active' },
       ],
     })
@@ -38,7 +38,6 @@ async function buildRepository() {
       passwordHash: await hashPassword(config.adminPassword),
       role: 'admin',
       status: 'active',
-      totpSecret: config.adminTotpSecret,
     })
   }
   return repository
