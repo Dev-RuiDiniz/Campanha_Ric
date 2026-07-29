@@ -8,6 +8,7 @@ test('public campaign release publishes professional and freedom but blocks bonu
     { route: 'profissional', publish: true },
     { route: 'liberdade', publish: true },
     { route: 'bonus', publish: false },
+    { route: 'educatie', publish: true },
   ])
 })
 

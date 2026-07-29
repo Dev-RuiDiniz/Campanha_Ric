@@ -9,6 +9,7 @@ export function releasePlan(includeBonus = false) {
     { route: 'profissional', source: 'paginas-campanha/01-autoridade-profissional/dist', publish: true },
     { route: 'liberdade', source: 'paginas-campanha/02-liberdade-financeira/dist', publish: true },
     { route: 'bonus', source: 'paginas-campanha/03-urgencia-bonus/dist', publish: includeBonus },
+    { route: 'educatie', source: 'paginas-campanha/04-educacao-premium/dist', publish: true },
   ]
 }
 
@@ -24,7 +25,7 @@ export async function packageCampaignRelease({ includeBonus = process.env.INCLUD
   }
 
   await writeFile(resolve(target, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/profissional/"><title>DayTradeDeal</title><a href="/profissional/">Continuar</a>\n')
-  await writeFile(resolve(target, 'robots.txt'), 'User-agent: *\nDisallow: /bonus/\n')
+  await writeFile(resolve(target, 'robots.txt'), 'User-agent: *\nDisallow: /bonus/\nDisallow: /educatie/\n')
   await writeFile(resolve(target, '.htaccess'), [
     'RewriteEngine On',
     'RewriteRule ^$ /profissional/ [R=302,L]',
