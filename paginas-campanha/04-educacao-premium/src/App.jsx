@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react'
 import heroInvestors from '../../01-autoridade-profissional/src/assets/hero-investors.webp'
 import { campaignDestination, trackOutbound } from '../../shared/tracking.mjs'
 
-const PROVIDER_LINK_ENABLED = import.meta.env.VITE_PROVIDER_LINK_ENABLED === 'true'
 const VARIANT = 'educatie'
 const PROVIDER_DESTINATION = campaignDestination({
   destination: 'https://www.daytradedeal.com/',
@@ -108,8 +107,8 @@ const COPY = {
     providerBeCopy:
       'Deze versie bevat geen commerciële doorverwijzing naar CFD-handel. Belgische bezoekers krijgen alleen algemene kennis en verwijzingen naar publieke toezichthouders.',
     providerPending: 'Commerciële verwijzing wacht op verificatie',
-    providerButton: 'Bezoek de externe aanbieder',
-    providerLabel: 'Commerciële verwijzing · externe website',
+    providerButton: 'Bekijk Day Trade Deal',
+    providerLabel: 'Gesponsorde verwijzing · externe website',
     checklist: ['Controleer het officiële register', 'Lees alle kosten en voorwaarden', 'Deel geen gegevens onder tijdsdruk'],
     faqKicker: 'Nog één keer helder',
     faqTitle: 'Veelgestelde vragen',
@@ -117,7 +116,7 @@ const COPY = {
       ['Geeft deze gids beleggingsadvies?', 'Nee. De inhoud is algemeen en educatief en houdt geen rekening met uw financiële situatie.'],
       ['Bevat deze pagina handelssignalen of koersvoorspellingen?', 'Nee. Er staan geen tips, signalen, technische analyses, odds of rendementsverwachtingen op deze pagina.'],
       ['Is handelen zonder risico?', 'Nee. Crypto en CFD’s kunnen sterk in waarde bewegen. Bij CFD’s kan hefboom het verlies versnellen.'],
-      ['Waarom zie ik mogelijk geen link naar een aanbieder?', 'Commerciële verwijzingen blijven uitgeschakeld totdat de vereiste identiteit, vergunning en advertentieverificatie zijn aangetoond.'],
+      ['Waarom staat de externe link alleen in de Nederlandse versie?', 'De Belgische versies van deze gids blijven uitsluitend educatief en bevatten geen commerciële verwijzing naar CFD-handel.'],
     ],
     sources: 'Publieke bronnen',
     sourceLinks: ['AFM', 'FSMA', 'ESMA'],
@@ -314,7 +313,7 @@ function App() {
   const marketConfig = MARKET_OPTIONS.find((option) => option.value === market)
   const copy = COPY[marketConfig.language]
   const isBelgium = market.startsWith('be-')
-  const canRefer = market === 'nl' && PROVIDER_LINK_ENABLED
+  const canRefer = market === 'nl'
 
   useEffect(() => {
     document.documentElement.lang = marketConfig.language
