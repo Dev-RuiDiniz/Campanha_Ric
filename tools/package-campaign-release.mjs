@@ -25,7 +25,7 @@ export async function packageCampaignRelease({ includeBonus = process.env.INCLUD
   }
 
   await writeFile(resolve(target, 'index.html'), '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/profissional/"><title>DayTradeDeal</title><a href="/profissional/">Continuar</a>\n')
-  await writeFile(resolve(target, 'robots.txt'), 'User-agent: *\nDisallow: /bonus/\nDisallow: /educatie/\n')
+  await writeFile(resolve(target, 'robots.txt'), 'User-agent: *\nDisallow: /bonus/\n')
   await writeFile(resolve(target, '.htaccess'), [
     'RewriteEngine On',
     'RewriteRule ^$ /profissional/ [R=302,L]',

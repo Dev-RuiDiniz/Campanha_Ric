@@ -1,6 +1,6 @@
 # Roadmap Campanha Ric DayTrade
 
-**Última atualização:** 27 Jul 2026
+**Última atualização:** 30 Jul 2026
 
 Documento mestre que rastreia tudo que já foi feito e tudo que falta para a campanha Ric DayTrade entrar em produção completa.
 
@@ -21,15 +21,16 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 
 | Item | Detalhe |
 |---|---|
-| Build local das landings | `pnpm build` + `pnpm release:campanha` (profissional + liberdade, sem bonus) |
+| Build local das landings | `pnpm build` + `pnpm release:campanha` (profissional + liberdade + educatie, sem bonus) |
 | Build local do painel | `pnpm --dir painel-campanha build` (frontend + backend) |
 | Arquivos de deploy criados | `deploy/vps2/` com Dockerfile, docker-compose.yml, Caddyfile, .env.example, README.md, painel.dockerignore |
 | Transferência para VPS 2 | SCP para `/opt/campanha/` em `2.25.149.155` |
 | Stack Docker subida | `docker compose up -d` — Caddy + Painel na rede isolada `campanha_net` |
 | Caddy operacional | Container Up, porta 80/443, redirects HTTP→HTTPS ativos |
-| Painel operacional (demo) | Container Up, healthcheck `{"status":"ok"}`, dados em memória |
+| Painel operacional (produção) | Container Up, healthcheck `{"status":"ok"}`, PostgreSQL ativo |
 | Landing /profissional/ | Servida como estático pelo Caddy |
 | Landing /liberdade/ | Servida como estático pelo Caddy |
+| Landing /educatie/ | Servida como estático pelo Caddy; variante padrão do painel |
 | /bonus/ bloqueada | Redirect 302 → /profissional/ no Caddyfile |
 | Isolamento de rede | `campanha_campanha_net` separada de Supabase, Ilex, n8n, NocoDB |
 | Isolamento de diretório | `/opt/campanha/` separado de outras stacks |
@@ -71,6 +72,7 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | Landing 01 — Autoridade Profissional | React + Vite, base `/profissional/`, buildada e deployada |
 | Landing 02 — Liberdade Financeira | React + Vite, base `/liberdade/`, buildada e deployada |
 | Landing 03 — Urgência/Bônus | React + Vite, base `/bonus/`, buildada mas **bloqueada** no deploy |
+| Landing 04 — Educação Premium | React + Vite, base `/educatie/`, buildada e deployada |
 | Responsividade | Mobile-first, testada em build local |
 | Avisos de risco | Presentes nas landings (sem promessa de retorno) |
 | CTAs | Direcionam para cadastro oficial |
@@ -104,7 +106,7 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 
 | Item | Detalhe |
 |---|---|
-| Backend Express | API completa com autenticação, sessões, 2FA, roles admin/viewer |
+| Backend Express | API completa com autenticação, sessões e roles admin/viewer |
 | Frontend React | Dashboard com visões de investimento, cliques, sessões, conversões |
 | Repository em memória | Funciona sem `DATABASE_URL` (modo demo) |
 | Repository PostgreSQL | Implementado com schema completo (`001_initial.sql`) |
@@ -122,6 +124,7 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | NODE_ENV em production | Modo production ativo com validações de config |
 | Senhas trocadas | Credenciais demo substituídas por senhas seguras |
 | 2FA removido | Login apenas com email + senha (sem TOTP) |
+| Variante `educatie` no painel | Filtro padrão, cards, importação CSV, conectores e constraints PostgreSQL atualizados |
 
 ### ❌ Pendente
 
@@ -209,6 +212,7 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 | Deploy VPS 2 (atual) | `DEPLOY_VPS2.md` |
 | README do projeto | `README.md` |
 | README de operação VPS | `deploy/vps2/README.md` |
+| Configuração pendente do painel | `PAINEL_CONFIGURACAO.md` |
 | Como contribuir | `CONTRIBUTING.md` |
 | Roadmap da campanha | `roadmap_campanha.md` (este arquivo) |
 
@@ -226,8 +230,8 @@ Documento mestre que rastreia tudo que já foi feito e tudo que falta para a cam
 
 ### O que funciona hoje
 
-- **2 landings** (profissional + liberdade) servidas via Caddy na VPS 2 com TLS ativo
-- **Painel** em produção com PostgreSQL, acessível em `https://painel.campaincryto.com/`
+- **3 landings públicas** (profissional + liberdade + educatie) servidas via Caddy na VPS 2 com TLS ativo
+- **Painel** em produção com PostgreSQL, acessível em `https://painel.campaincryto.com/`, filtrando `educatie` por padrão
 - **/bonus/ bloqueada** com redirect
 - **Stack Docker isolada** e documentada
 - **Healthcheck** respondendo

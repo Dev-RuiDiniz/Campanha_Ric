@@ -23,7 +23,7 @@ function Filters({ value, onChange, rows }) {
   return (
     <div className="filters" aria-label="Filtros do relatório">
       <label className="filter-field period"><span>Período</span><div><Icon name="calendar" size={16}/><input type="date" value={value.from} onChange={(event) => onChange({ ...value, from: event.target.value })}/><b>—</b><input type="date" value={value.to} onChange={(event) => onChange({ ...value, to: event.target.value })}/></div></label>
-      {field('variant', 'Variante', [['all', 'Todas'], ['profissional', 'Profissional'], ['liberdade', 'Liberdade'], ['bonus', 'Bônus (bloqueada)']])}
+      {field('variant', 'Variante', [['all', 'Todas'], ['educatie', 'Educatie'], ['profissional', 'Profissional'], ['liberdade', 'Liberdade'], ['bonus', 'Bônus (bloqueada)']])}
       {field('campaign', 'Campanha', [['', 'Todas'], ...[...new Set(rows.map((row) => row.campaign))].map((item) => [item, item])])}
       {field('adGroup', 'Grupo de anúncios', [['', 'Todos'], ...[...new Set(rows.map((row) => row.adGroup))].map((item) => [item, item])])}
       {field('device', 'Dispositivo', [['all', 'Todos'], ['desktop', 'Desktop'], ['mobile', 'Mobile'], ['tablet', 'Tablet']])}
@@ -77,7 +77,7 @@ function Funnel({ stages }) {
 }
 
 function Variants({ rows }) {
-  const variants = useMemo(() => ['profissional', 'liberdade', 'bonus'].map((variant) => {
+  const variants = useMemo(() => ['educatie', 'profissional', 'liberdade', 'bonus'].map((variant) => {
     const selected = rows.filter((row) => row.variant === variant)
     return selected.reduce((acc, row) => ({ ...acc, investment: acc.investment + row.investment, purchases: acc.purchases + row.purchases, revenue: acc.revenue + row.netRevenue, blocked: acc.blocked || row.status === 'blocked' }), { variant, investment: 0, purchases: 0, revenue: 0, blocked: false })
   }), [rows])

@@ -1,6 +1,6 @@
-# Deploy Campanha Ric DayTrade — VPS 2
+# Deploy Campanha Ric DayTrade - VPS 2
 
-**Status: Operacional (modo demo)**
+**Status atual:** operacional em produção, com painel em PostgreSQL e variante padrão `educatie`.
 
 Deploy isolado das landing pages e painel de métricas da campanha Ric DayTrade na VPS `2.25.149.155`.
 
@@ -10,237 +10,215 @@ Deploy isolado das landing pages e painel de métricas da campanha Ric DayTrade 
 
 | Componente | Status | Detalhe |
 |---|---|---|
-| **Caddy** (80/443) | ✅ Up | Reverse proxy com redirects HTTP→HTTPS |
-| **Painel** (8787) | ✅ Up | `{"status":"ok"}` — modo demo (dados em memória) |
-| **Landing /profissional/** | ✅ Servida | Arquivos estáticos no Caddy |
-| **Landing /liberdade/** | ✅ Servida | Arquivos estáticos no Caddy |
-| **/bonus/** | ✅ Bloqueada | Redirect 302 → /profissional/ |
-| **TLS** | ✅ Ativo | Certificados obtidos via Caddy (Let's Encrypt/ZeroSSL) |
-
----
-
-## O que foi feito
-
-1. **Build local** — `pnpm install`, `pnpm build`, `pnpm release:campanha` (profissional + liberdade, sem bonus)
-2. **5 arquivos de deploy criados** em `deploy/vps2/`:
-   - `Dockerfile` — imagem Node 20 slim do painel
-   - `docker-compose.yml` — Caddy + Painel na rede isolada `campanha_net`
-   - `Caddyfile` — reverse proxy + security headers + redirects
-   - `.env.example` — config demo com domínio `campaincryto.com`
-   - `README.md` — documentação completa de operação
-3. **Transferido** via SCP para `/opt/campanha/` na VPS
-4. **Stack subida** — `docker compose up -d` (2 containers, rede isolada)
-5. **Verificado** — painel responde healthcheck, Caddy processa requests corretamente
-6. **Documentado** — `README.md` em `/opt/campanha/` com arquitetura, comandos e troubleshooting
+| Caddy | Up | Reverse proxy em `80/443`, TLS automático e headers de segurança |
+| Painel | Up | `https://painel.campaincryto.com/`, healthcheck `/api/health` |
+| PostgreSQL | Up | Container `campanha-postgres-1`, DB `campanha_metrics` |
+| Landing `/profissional/` | Servida | Arquivos estáticos no Caddy |
+| Landing `/liberdade/` | Servida | Arquivos estáticos no Caddy |
+| Landing `/educatie/` | Servida | Campanha educacional Marktwijs, variante padrão do painel |
+| Landing `/bonus/` | Bloqueada | Redirect 302 para `/profissional/` |
+| Google Ads / GA4 | Pendente | Variáveis OAuth/API ainda não configuradas na VPS |
+| Sales API / SMTP | Pendente | Variáveis ainda não configuradas na VPS |
 
 ---
 
 ## Arquitetura
 
-```
-Internet → Caddy (80/443, TLS automático)
-  ├── campanha.campaincryto.com
-  │     root * /srv/campanha  (estático)
-  │     / → redirect 302 → /profissional/
-  │     /bonus/ → redirect 302 → /profissional/ (bloqueada)
-  │     /profissional/ → file_server (landing 01)
-  │     /liberdade/ → file_server (landing 02)
-  │
-  └── painel.campaincryto.com
-        → reverse_proxy painel:8787
+```text
+Internet -> Caddy (80/443, TLS automático)
+  |-- campanha.campaincryto.com
+  |     root * /srv/campanha
+  |     /              -> redirect 302 -> /profissional/
+  |     /profissional/ -> landing 01
+  |     /liberdade/    -> landing 02
+  |     /educatie/     -> landing 04
+  |     /bonus/        -> redirect 302 -> /profissional/
+  |
+  `-- painel.campaincryto.com
+        -> reverse_proxy painel:8787
 
-Docker network: campanha_campanha_net (isolada)
-  ├── campanha-caddy-1  (80/443)
-  └── campanha-painel-1 (8787, interno)
+Docker network: campanha_campanha_net
+  |-- campanha-caddy-1
+  |-- campanha-painel-1
+  `-- campanha-postgres-1
 ```
 
 ---
 
 ## Estrutura na VPS
 
-```
+```text
 /opt/campanha/
-├── docker-compose.yml       # Stack Caddy + Painel
-├── Caddyfile                # Reverse proxy + TLS + redirects
-├── .env                     # Config (senhas, domínio)
-├── .env.example             # Template de config
-├── README.md                # Doc de operação
-├── painel/                  # App Node.js
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   ├── package.json
-│   ├── server/              # API Express
-│   │   ├── app.mjs
-│   │   ├── config.mjs
-│   │   ├── frontend.mjs
-│   │   ├── index.mjs
-│   │   ├── db/001_initial.sql
-│   │   ├── domain/
-│   │   ├── repositories/
-│   │   └── services/
-│   └── dist/                # Frontend buildado
-│       ├── index.html
-│       └── assets/
-└── site/                    # Landings estáticas
-    ├── index.html           # Redirect → /profissional/
-    ├── robots.txt
-    ├── .htaccess
-    ├── profissional/
-    │   ├── index.html
-    │   └── assets/
-    └── liberdade/
-        ├── index.html
-        └── assets/
-
-/var/log/campanha/           # Logs (preparado)
-/var/backups/campanha/       # Backups (preparado)
+|-- docker-compose.yml
+|-- Caddyfile
+|-- .env
+|-- .env.example
+|-- README.md
+|-- painel/
+|   |-- Dockerfile
+|   |-- .dockerignore
+|   |-- package.json
+|   |-- server/
+|   `-- dist/
+`-- site/
+    |-- index.html
+    |-- robots.txt
+    |-- .htaccess
+    |-- profissional/
+    |-- liberdade/
+    `-- educatie/
 ```
 
----
-
-## Isolamento garantido
-
-- **Rede Docker**: `campanha_campanha_net` — não compartilha com Supabase, Ilex, n8n, NocoDB
-- **Diretório**: `/opt/campanha/` — separado de `/opt/ilex`, `/opt/supabase`, etc.
-- **Portas host**: apenas 80/443 (Caddy); painel é interno na rede Docker
-- **Volumes**: `campanha_caddy_data`, `campanha_caddy_config` — dedicados
-- **Sem acesso ao Docker socket** do host
+Secrets reais ficam fora do repositório, em `~/Desktop/campanha-secrets.md` no ambiente local e em `/opt/campanha/.env` na VPS.
 
 ---
 
-## Pré-requisito: DNS
+## URLs
 
-Apontar no registrador de `campaincryto.com`:
-
-| Tipo | Nome | Valor |
-|---|---|---|
-| A | `campanha` | `2.25.149.155` |
-| A | `painel` | `2.25.149.155` |
-
-Assim que o DNS propagar, o Caddy obterá certificados TLS automaticamente e os sites estarão acessíveis em:
-
-- `https://campanha.campaincryto.com/profissional/`
-- `https://campanha.campaincryto.com/liberdade/`
-- `https://painel.campaincryto.com/` (login: `admin@campaincryto.com` / `CampanhaRic2026Admin`)
-
----
-
-## Recursos estimados
-
-| Componente | RAM | Disco |
-|---|---|---|
-| Caddy | ~30 MB | ~90 MB |
-| Painel (demo) | ~80 MB | ~200 MB |
-| Landings | ~0 | ~10 MB |
-| **Total** | **~110 MB** | **~300 MB** |
+- Campanha padrão: `https://campanha.campaincryto.com/profissional/`
+- Variante liberdade: `https://campanha.campaincryto.com/liberdade/`
+- Variante educacional: `https://campanha.campaincryto.com/educatie/`
+- Painel: `https://painel.campaincryto.com/`
+- Healthcheck: `https://painel.campaincryto.com/api/health`
 
 ---
 
 ## Operação
 
-### Iniciar / reiniciar
+### Ver status
 
 ```bash
 cd /opt/campanha
-docker compose up -d
-docker compose restart
-```
-
-### Verificar status
-
-```bash
 docker compose ps
-docker compose logs -f caddy
-docker compose logs -f painel
+docker compose logs --tail=120 painel
+docker compose logs --tail=120 caddy
 ```
 
 ### Healthcheck
 
 ```bash
-# Interno (dentro da rede Docker)
-docker exec campanha-caddy-1 wget -qO- http://painel:8787/api/health
-
-# Externo (após DNS)
-curl https://campanha.campaincryto.com/profissional/
-curl https://painel.campaincryto.com/api/health
+curl -s https://painel.campaincryto.com/api/health
+docker compose exec -T postgres pg_isready -U campanha -d campanha_metrics
 ```
 
 ### Atualizar landings
 
-1. No repositório local: `pnpm build && pnpm release:campanha`
-2. Copiar `release/campanha/` para `/opt/campanha/site/` na VPS
-3. `docker compose restart caddy`
+```bash
+pnpm build
+pnpm release:campanha
+```
+
+Depois copiar `release/campanha/*` para `/opt/campanha/site/` e reiniciar/recarregar o Caddy se necessário.
 
 ### Atualizar painel
 
-1. No repositório local: `pnpm --dir painel-campanha build`
-2. Copiar `painel-campanha/{server,dist,package.json}` para `/opt/campanha/painel/`
-3. Na VPS: `docker compose build painel && docker compose up -d painel`
-
----
-
-## Para ativar produção no painel (futuro)
-
-1. Adicionar `campanha-postgres` ao `docker-compose.yml` (schema em `server/db/001_initial.sql`):
-
-```yaml
-campanha-postgres:
-  image: postgres:16-alpine
-  restart: unless-stopped
-  environment:
-    POSTGRES_USER: campanha
-    POSTGRES_PASSWORD: ${PAINEL_DB_PASSWORD}
-    POSTGRES_DB: campanha_metrics
-  volumes:
-    - campanha_pg:/var/lib/postgresql/data
-  networks:
-    - campanha_net
+```bash
+pnpm --dir painel-campanha test
+pnpm --dir painel-campanha build
 ```
 
-2. Preencher credenciais Google Ads / GA4 / SMTP no `.env`
-3. Mudar `NODE_ENV` para `production` no `docker-compose.yml`
-4. `docker compose up -d`
-
-### Backup (produção)
+Depois copiar `painel-campanha/{server,dist,package.json}` para `/opt/campanha/painel/` e executar na VPS:
 
 ```bash
-# Backup manual
-docker exec campanha-campanha-postgres-1 pg_dump -U campanha campanha_metrics > /var/backups/campanha/$(date +%Y%m%d_%H%M%S).sql
+cd /opt/campanha
+docker compose build painel
+docker compose up -d painel
+```
 
-# Cron diário
-0 3 * * * docker exec campanha-campanha-postgres-1 pg_dump -U campanha campanha_metrics > /var/backups/campanha/$(date +\%Y\%m\%d).sql 2>/dev/null && find /var/backups/campanha -name "*.sql" -mtime +14 -delete
+Ao iniciar, o painel executa a migração `server/db/001_initial.sql` automaticamente.
+
+---
+
+## Estado do Banco
+
+O banco `campanha_metrics` aceita as variantes:
+
+- `educatie`
+- `profissional`
+- `liberdade`
+- `bonus`
+
+Tabelas principais:
+
+- `ads_daily`
+- `ads_search_terms_daily`
+- `analytics_daily`
+- `sales_daily`
+- `sales_transactions`
+- `sync_runs`
+- `users`
+- `sessions`
+
+Em 30 Jul 2026, as sincronizações automáticas estavam registrando `ads`, `analytics` e `sales` como `unconfigured`, porque as credenciais externas ainda não foram preenchidas.
+
+---
+
+## Configuração Pendente
+
+Consulte [PAINEL_CONFIGURACAO.md](PAINEL_CONFIGURACAO.md) para a lista completa de variáveis necessárias.
+
+Resumo:
+
+- Google Ads API: developer token, customer ID, login customer ID e OAuth.
+- GA4: property ID e OAuth.
+- Sales API: URL e token, se houver fonte externa de vendas.
+- SMTP: host, usuário, senha, remetente e email de alerta.
+
+Após configurar o `.env`, reiniciar o painel:
+
+```bash
+cd /opt/campanha
+docker compose up -d painel
 ```
 
 ---
 
-## Desbloquear /bonus/ (urgência)
+## Backup
 
-Só após aprovação jurídica explícita:
+O cron atualmente visto na VPS faz backup do `supabase-db`, não do banco da campanha. Para cobrir a campanha, adicionar um cron específico:
 
-1. No build local: `INCLUDE_BONUS=true pnpm release:campanha`
-2. Copiar `release/campanha/bonus/` para `/opt/campanha/site/`
-3. Remover a linha `redir /bonus/ /profissional/ 302` do Caddyfile
-4. `docker compose restart caddy`
+```bash
+0 3 * * * docker exec campanha-postgres-1 pg_dump -U campanha campanha_metrics > /var/backups/campanha/campanha_metrics_$(date +\%Y\%m\%d).sql 2>/dev/null && find /var/backups/campanha -name "campanha_metrics_*.sql" -mtime +14 -delete
+```
+
+Backup manual:
+
+```bash
+docker exec campanha-postgres-1 pg_dump -U campanha campanha_metrics > /var/backups/campanha/campanha_metrics_$(date +%Y%m%d_%H%M%S).sql
+```
+
+---
+
+## Desbloquear `/bonus/`
+
+Somente após aprovação jurídica explícita:
+
+1. Build local com `INCLUDE_BONUS=true pnpm release:campanha`.
+2. Copiar `release/campanha/bonus/` para `/opt/campanha/site/bonus/`.
+3. Remover do `Caddyfile` a regra `redir /bonus/ /profissional/ 302`.
+4. Recarregar/reiniciar Caddy.
 
 ---
 
 ## Troubleshooting
 
-### Caddy não obtém TLS
-
-- Verificar DNS: `dig campanha.campaincryto.com +short` deve retornar `2.25.149.155`
-- Verificar logs: `docker compose logs caddy | grep -i error`
-- Porta 80/443 liberada no firewall: `ufw status` ou `iptables -L -n | grep -E '80|443'`
-
 ### Painel não responde
-
-- `docker compose ps` — verificar se `painel` está `Up`
-- `docker compose logs painel` — verificar erros de inicialização
-- Testar interno: `docker exec campanha-caddy-1 wget -qO- http://painel:8787/api/health`
-
-### Atualizar Caddyfile
 
 ```bash
 cd /opt/campanha
-docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+docker compose ps
+docker compose logs --tail=120 painel
+curl -s http://localhost:8787/api/health
 ```
+
+### Google Ads sem dados
+
+Verificar:
+
+```bash
+cd /opt/campanha
+grep -E '^(GOOGLE_ADS_|GOOGLE_|GA4_)' .env
+docker compose exec -T postgres psql -U campanha -d campanha_metrics -c "select * from sync_runs order by started_at desc limit 5;"
+```
+
+Se `sources` mostrar `ads: unconfigured`, faltam variáveis Google no `.env`.

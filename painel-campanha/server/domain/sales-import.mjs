@@ -15,7 +15,7 @@ const REQUIRED_COLUMNS = [
   'refund_revenue',
   'currency',
 ]
-const VARIANTS = new Set(['profissional', 'liberdade', 'bonus'])
+const VARIANTS = new Set(['educatie', 'profissional', 'liberdade', 'bonus'])
 
 function parseLine(line) {
   const fields = []

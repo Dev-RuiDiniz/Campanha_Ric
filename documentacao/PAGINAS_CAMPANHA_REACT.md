@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-As três páginas foram criadas para testar diferentes ângulos de comunicação com o mesmo público central:
+As quatro páginas foram criadas para testar diferentes ângulos de comunicação com o mesmo público central:
 
 - homens e mulheres entre 40 e 60 anos;
 - residentes nos Países Baixos ou na Bélgica;
@@ -24,7 +24,11 @@ paginas-campanha/
 │   ├── index.html
 │   ├── package.json
 │   └── src/
-└── 03-urgencia-bonus/
+├── 03-urgencia-bonus/
+│   ├── index.html
+│   ├── package.json
+│   └── src/
+└── 04-educacao-premium/
     ├── index.html
     ├── package.json
     └── src/
@@ -102,9 +106,34 @@ Para manter credibilidade e reduzir risco regulatório:
 - “movimento diário” não é apresentado como “lucro diário”;
 - o bônus é descrito como promocional, sujeito às condições atuais e não imediatamente sacável.
 
+## Página 04 — educação premium
+
+### Posicionamento
+
+Apresenta uma experiência educacional Marktwijs sobre cripto, CFD, margem, alavancagem e risco. A página é desenhada para leitura consciente antes de qualquer decisão financeira.
+
+### Hierarquia de mensagem
+
+1. educação antes de decisão;
+2. conceitos essenciais sem hype;
+3. comparação entre posse de cripto e exposição via CFD;
+4. riscos de alavancagem, margem, custos e contraparte;
+5. avisos regulatórios e ausência de aconselhamento personalizado.
+
+### Direção visual
+
+Editorial premium, com foco em legibilidade, fontes generosas e conteúdo estruturado para leitura calma.
+
+### Regras comerciais
+
+- a variante é publicada em `/educatie/`;
+- a experiência da Bélgica permanece educacional e sem referência comercial externa;
+- não há promessa de retorno, sinal de compra/venda ou aconselhamento personalizado;
+- o painel usa `educatie` como variante padrão para acompanhar esta campanha.
+
 ## CTAs e navegação
 
-Os botões comerciais usam o mesmo destino:
+Os botões comerciais das variantes com CTA comercial usam o mesmo destino:
 
 `https://www.daytradedeal.com/`
 
@@ -127,7 +156,7 @@ As páginas incluem:
 
 ## Assets
 
-As imagens das três páginas ficam dentro de cada projeto e são versionadas em WebP. Nenhuma página depende de caminhos locais fora do repositório.
+As imagens das quatro páginas ficam dentro de cada projeto e são versionadas em WebP. Nenhuma página depende de caminhos locais fora do repositório.
 
 ## Manutenção
 

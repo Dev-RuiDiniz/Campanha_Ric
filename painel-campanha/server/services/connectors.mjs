@@ -1,5 +1,6 @@
 const variantFrom = (value = '') => {
   const text = String(value).toLowerCase()
+  if (text.includes('educatie') || text.includes('educacao') || text.includes('educação') || text.includes('marktwijs')) return 'educatie'
   if (text.includes('liberdade')) return 'liberdade'
   if (text.includes('bonus') || text.includes('bônus')) return 'bonus'
   return 'profissional'

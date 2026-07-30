@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS ads_daily (
   campaign text NOT NULL,
   ad_group_id text NOT NULL,
   ad_group text NOT NULL,
-  variant text NOT NULL CHECK (variant IN ('profissional', 'liberdade', 'bonus')),
+  variant text NOT NULL CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus')),
   device text NOT NULL,
   source text NOT NULL,
   impressions bigint NOT NULL DEFAULT 0,
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS analytics_daily (
   campaign text NOT NULL,
   device text NOT NULL,
   landing_path text NOT NULL,
-  variant text NOT NULL CHECK (variant IN ('profissional', 'liberdade', 'bonus')),
+  variant text NOT NULL CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus')),
   sessions bigint NOT NULL DEFAULT 0,
   engaged_sessions bigint NOT NULL DEFAULT 0,
   outbound_registers bigint NOT NULL DEFAULT 0,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS ads_search_terms_daily (
   ad_group_id text NOT NULL,
   ad_group text NOT NULL,
   search_term text NOT NULL,
-  variant text NOT NULL CHECK (variant IN ('profissional', 'liberdade', 'bonus')),
+  variant text NOT NULL CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus')),
   device text NOT NULL,
   source text NOT NULL,
   impressions bigint NOT NULL DEFAULT 0,
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS sales_daily (
   medium text NOT NULL,
   campaign text NOT NULL,
   device text NOT NULL DEFAULT 'unknown',
-  variant text NOT NULL CHECK (variant IN ('profissional', 'liberdade', 'bonus')),
+  variant text NOT NULL CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus')),
   registrations bigint NOT NULL DEFAULT 0,
   checkouts bigint NOT NULL DEFAULT 0,
   purchases bigint NOT NULL DEFAULT 0,
@@ -159,6 +159,17 @@ CREATE TABLE IF NOT EXISTS alert_rules (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 INSERT INTO alert_rules (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+ALTER TABLE ads_daily DROP CONSTRAINT IF EXISTS ads_daily_variant_check;
+ALTER TABLE ads_daily ADD CONSTRAINT ads_daily_variant_check CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus'));
+ALTER TABLE analytics_daily DROP CONSTRAINT IF EXISTS analytics_daily_variant_check;
+ALTER TABLE analytics_daily ADD CONSTRAINT analytics_daily_variant_check CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus'));
+ALTER TABLE ads_search_terms_daily DROP CONSTRAINT IF EXISTS ads_search_terms_daily_variant_check;
+ALTER TABLE ads_search_terms_daily ADD CONSTRAINT ads_search_terms_daily_variant_check CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus'));
+ALTER TABLE sales_daily DROP CONSTRAINT IF EXISTS sales_daily_variant_check;
+ALTER TABLE sales_daily ADD CONSTRAINT sales_daily_variant_check CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus'));
+ALTER TABLE sales_transactions DROP CONSTRAINT IF EXISTS sales_transactions_variant_check;
+ALTER TABLE sales_transactions ADD CONSTRAINT sales_transactions_variant_check CHECK (variant IN ('educatie', 'profissional', 'liberdade', 'bonus'));
 
 CREATE INDEX IF NOT EXISTS ads_daily_date_idx ON ads_daily(metric_date);
 CREATE INDEX IF NOT EXISTS ads_search_terms_daily_date_idx ON ads_search_terms_daily(metric_date);

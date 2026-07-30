@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { releasePlan } from '../tools/package-campaign-release.mjs'
 
-test('public campaign release publishes professional and freedom but blocks bonus', () => {
+test('public campaign release publishes professional, freedom and educatie but blocks bonus', () => {
   assert.deepEqual(releasePlan(false).map(({ route, publish }) => ({ route, publish })), [
     { route: 'profissional', publish: true },
     { route: 'liberdade', publish: true },

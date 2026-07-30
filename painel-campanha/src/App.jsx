@@ -7,7 +7,7 @@ import Icon from './components/Icon.jsx'
 
 const today = new Date().toISOString().slice(0, 10)
 const prior = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10)
-const initialFilters = { from: prior, to: today, variant: 'all', device: 'all', source: 'all' }
+const initialFilters = { from: prior, to: today, variant: 'educatie', device: 'all', source: 'all' }
 const errorMessages = {
   invalid_credentials: 'E-mail ou senha inválidos.',
   account_temporarily_locked: 'Conta bloqueada temporariamente após tentativas inválidas.',

@@ -2,7 +2,7 @@
 
 **Campanha Ric DayTrade** — repositório de landing pages e painel de métricas para DayTradeDeal nos Países Baixos e Bélgica.
 
-**Última atualização:** 27 Jul 2026
+**Última atualização:** 30 Jul 2026
 
 ---
 
@@ -12,8 +12,9 @@
 |---|---|---|
 | Landing /profissional/ | ✅ Deployada | Servida via Caddy na VPS 2 |
 | Landing /liberdade/ | ✅ Deployada | Servida via Caddy na VPS 2 |
+| Landing /educatie/ | ✅ Deployada | Campanha educacional Marktwijs acessível via Caddy |
 | Landing /bonus/ | 🔒 Bloqueada | Redirect 302 → /profissional/ |
-| Painel | ✅ Produção | Node.js Express, PostgreSQL, persistência ativa |
+| Painel | ✅ Produção | Apontado por padrão para `educatie`; PostgreSQL aceita a variante |
 | Caddy | ✅ Up | Portas 80/443, redirects HTTP→HTTPS ativos |
 | TLS | ✅ Ativo | Certificados obtidos via Caddy — HTTPS funcional |
 | PostgreSQL | ✅ Ativo | Container `campanha-postgres-1`, DB `campanha_metrics` |
@@ -80,6 +81,19 @@ Ver detalhes completos em [`roadmap_campanha.md`](roadmap_campanha.md).
 ---
 
 ## Log de Mudanças
+
+### 30 Jul 2026 — Painel apontado para campanha `/educatie/`
+
+- Verificado na VPS que `/educatie/` está publicado e acessível em HTTPS.
+- Painel atualizado para abrir a visão geral com filtro padrão `variant=educatie`.
+- Filtro e cards de variantes agora incluem `Educatie`.
+- Conectores de Google Ads/GA4 classificam `/educatie/`, `educacao`, `educação` e `marktwijs` como variante `educatie`.
+- Importação CSV de vendas passa a aceitar `variant=educatie`.
+- Constraints do PostgreSQL atualizadas para aceitar `educatie` em `ads_daily`, `ads_search_terms_daily`, `analytics_daily`, `sales_daily` e `sales_transactions`.
+- Deploy do painel realizado na VPS; `https://painel.campaincryto.com/api/health` responde `ok`.
+- Testes do painel: `pnpm --dir painel-campanha test` com 29 testes passando.
+- Verificado que Google Ads/GA4/Sales seguem `unconfigured` na VPS; `ads_daily` e `ads_search_terms_daily` estão sem linhas.
+- Documentação atualizada com `PAINEL_CONFIGURACAO.md`, README raiz, README de deploy, roadmap e visão técnica das landings.
 
 ### 28 Jul 2026 — Painel em produção com PostgreSQL + 2FA removido
 
