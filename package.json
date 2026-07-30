@@ -11,6 +11,7 @@
     "dev:painel-api": "pnpm --dir painel-campanha dev:api",
     "dev:autoridade": "pnpm --dir paginas-campanha/01-autoridade-profissional dev",
     "dev:liberdade": "pnpm --dir paginas-campanha/02-liberdade-financeira dev",
-    "dev:urgencia": "pnpm --dir paginas-campanha/03-urgencia-bonus dev"
+    "dev:urgencia": "pnpm --dir paginas-campanha/03-urgencia-bonus dev",
+    "dev:educatie": "pnpm --dir paginas-campanha/04-educacao-premium dev"
   }
 }
